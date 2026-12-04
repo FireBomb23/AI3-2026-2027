@@ -52,11 +52,17 @@
   }
 
   async function carregarCategorias() {
-    const guardadas = await ReportaBD.obterCategorias();
-    if (Array.isArray(guardadas) && guardadas.length > 0) {
-      categorias = guardadas;
-    }
     preencherSelectCategorias();
+
+    try {
+      const guardadas = await ReportaBD.obterCategorias();
+      if (Array.isArray(guardadas) && guardadas.length > 0) {
+        categorias = guardadas;
+        preencherSelectCategorias();
+      }
+    } catch (_) {
+      // Usa categorias por omissão se IndexedDB falhar
+    }
 
     if (navigator.onLine) {
       try {

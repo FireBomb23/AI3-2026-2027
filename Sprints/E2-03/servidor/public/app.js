@@ -279,7 +279,6 @@
   window.addEventListener('load', async () => {
     atualizarEstadoRede();
     configurarEventosSync();
-    await registarServiceWorker();
 
     if (window.ReportaFormulario) {
       window.ReportaFormulario.inicializarFormulario(async () => {
@@ -288,6 +287,7 @@
       });
     }
 
+    await registarServiceWorker();
     await renderizarMinhasComunicacoes();
     if (navigator.onLine) {
       await pedirSync();
