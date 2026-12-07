@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sugestões dos Alunos · API02</title>
+  <link rel="stylesheet" href="estilos.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Sugestões dos Alunos</h1>
+
+    <div id="alerta" role="alert" hidden></div>
+
+    <section id="area-entrada" aria-labelledby="titulo-entrada">
+      <h2 id="titulo-entrada">Iniciar sessão</h2>
+      <form id="form-login">
+        <label for="utilizador">Utilizador</label>
+        <input id="utilizador" name="utilizador" type="text" autocomplete="username" required>
+
+        <label for="palavraPasse">Palavra-passe</label>
+        <input id="palavraPasse" name="palavraPasse" type="password" autocomplete="current-password" required>
+
+        <button type="submit">Entrar</button>
+      </form>
+    </section>
+
+    <section id="area-sessao" aria-labelledby="titulo-sessao" hidden>
+      <h2 id="titulo-sessao">Sessão ativa</h2>
+      <p>
+        <strong>Utilizador:</strong> <span id="sessao-nome"></span>
+        (<span id="sessao-papel"></span>)
+      </p>
+      <p>
+        <strong>Expira às:</strong> <span id="sessao-expiracao"></span> ·
+        <strong>Tempo restante:</strong> <span id="sessao-restante"></span>
+      </p>
+
+      <div class="acoes">
+        <button id="btn-sugestoes" type="button">As minhas sugestões</button>
+        <button id="btn-sair" type="button">Terminar sessão</button>
+      </div>
+
+      <ul id="lista-sugestoes"></ul>
+    </section>
+  </main>
+</body>
+</html>
