@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f4c81">
+  <meta name="description" content="Reporta — PWA offline-first de comunicação e acompanhamento de ocorrências na via pública.">
+  <title>Reporta · Gestão de Ocorrências</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/icones/icone-192.png">
+  <link rel="stylesheet" href="/estilos.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+</head>
+<body>
+  <header class="cabecalho">
+    <div class="cabecalho-topo">
+      <div>
+        <h1>Reporta</h1>
+        <p class="subtitulo">Comunicação offline-first de ocorrências na via pública</p>
+      </div>
+      <div class="barra-estado">
+        <span id="indicador-rede" class="selo selo-rede" aria-live="polite">A verificar…</span>
+        <button type="button" id="btn-sincronizar" class="btn btn-secundario">Sincronizar agora</button>
+        <div id="zona-auth" class="zona-auth">
+          <a id="btn-entrar-oauth" href="/v1/auth/github/inicio" class="btn btn-secundario">Entrar com GitHub</a>
+          <div id="info-utilizador" class="info-utilizador" hidden>
+            <span id="nome-utilizador" class="nome-utilizador"></span>
+            <button type="button" id="btn-sair" class="btn btn-secundario">Sair</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p id="estado-sync" class="estado-sync" aria-live="polite">A iniciar…</p>
+  </header>
+
+  <main class="conteudo">
+    <section id="banner-sessao-expirada" class="banner-alerta" role="alert" hidden>
+      <p id="texto-sessao-expirada">A sua sessão expirou. As comunicações pendentes continuam guardadas neste dispositivo.</p>
+      <a href="/v1/auth/github/inicio" class="btn btn-primario btn-auto">Entrar de novo</a>
+    </section>
+
+    <section id="banner-auth-erro" class="erro-texto" role="alert" hidden></section>
+    <section class="cartao" aria-labelledby="titulo-formulario">
+      <h2 id="titulo-formulario">Comunicar ocorrência</h2>
+
+      <form id="form-ocorrencia" novalidate>
+        <div class="campo">
+          <label for="campo-categoria">Categoria</label>
+          <select id="campo-categoria" name="categoria" required></select>
+          <p id="ajuda-categoria" class="ajuda"></p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-descricao">Descrição (10 a 500 caracteres)</label>
+          <textarea
+            id="campo-descricao"
+            name="descricao"
+            rows="3"
+            minlength="10"
+            maxlength="500"
+            required
+            placeholder="Descreva o problema e pontos de referência próximos…"
+          ></textarea>
+          <p id="contador-descricao" class="ajuda">0 / 500 caracteres</p>
+        </div>
+
+        <div class="campo">
+          <label for="campo-fotografia">Fotografia (opcional, máx. 300 KB após compressão)</label>
+          <input
+            type="file"
+            id="campo-fotografia"
+            name="fotografia"
+            accept="image/*"
+            capture="environment"
+          >
+          <div id="preview-fotografia" class="preview-foto" hidden>
+            <img id="img-fotografia" alt="Pré-visualização da fotografia">
+            <div class="preview-foto-info">
+              <span id="tamanho-fotografia"></span>
+              <button type="button" id="btn-remover-foto" class="btn btn-pequeno">Remover</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="campo">
+          <div class="linha-label">
+            <span>Localização</span>
+            <button type="button" id="btn-obter-gps" class="btn btn-pequeno">Obter GPS atual</button>
+          </div>
+          <p id="estado-localizacao" class="ajuda">A aguardar obtenção de coordenadas…</p>
+          <p id="aviso-precisao" class="aviso" hidden></p>
+
+          <div class="coords-manuais">
+            <div>
+              <label for="campo-lat">Latitude</label>
+              <input type="number" id="campo-lat" step="0.00001" min="-90" max="90" required>
+            </div>
+            <div>
+              <label for="campo-lng">Longitude</label>
+              <input type="number" id="campo-lng" step="0.00001" min="-180" max="180" required>
+            </div>
+            <div>
+              <label for="campo-precisao">Precisão (m)</label>
+              <input type="number" id="campo-precisao" step="1" min="0" value="10">
+            </div>
+          </div>
+
+          <div id="mapa-container" class="mapa-container" aria-label="Mapa para ajustar localização">
+            <p id="mapa-indisponivel" class="nota" hidden>Mapa indisponível sem ligação à rede — pode ajustar as coordenadas manualmente.</p>
+          </div>
+        </div>
+
+        <p id="erro-formulario" class="erro-texto" role="alert" hidden></p>
+
+        <button type="submit" id="btn-submeter" class="btn btn-primario">Comunicar ocorrência</button>
+      </form>
+
+      <div id="painel-candidatas" class="painel-candidatas" hidden>
+        <h3>Já existe uma ocorrência semelhante por perto?</h3>
+        <p class="ajuda">Verifique se o problema que vai comunicar já foi registado:</p>
+        <div id="lista-candidatas" class="lista-candidatas"></div>
+      </div>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-minhas">
+      <div class="linha-label">
+        <h2 id="titulo-minhas">As minhas comunicações</h2>
+        <span id="resumo-minhas" class="ajuda"></span>
+      </div>
+      <div id="lista-comunicacoes" class="lista-comunicacoes">
+        <p class="nota">Ainda não existem comunicações registadas neste dispositivo.</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="/bd.js" defer></script>
+  <script src="/formulario.js" defer></script>
+  <script src="/app.js" defer></script>
+</body>
+</html>
